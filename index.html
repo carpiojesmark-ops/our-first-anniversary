@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Anniversary, Love</title>
+    
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #0b0b0c;
+            --card-bg: rgba(22, 22, 24, 0.55);
+            --accent-gold: #e5a99e;
+            --accent-crimson: #c94a53;
+            --text-primary: #f5f5f7;
+            --text-secondary: #a1a1a6;
+            --font-ui: 'Montserrat', sans-serif;
+            --font-serif: 'Cormorant Garamond', serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Ambient subtle glowing overlays */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(201, 74, 83, 0.08) 0%, rgba(11, 11, 12, 0) 70%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .bg-glow {
+            position: fixed;
+            width: 45vw;
+            height: 45vw;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            filter: blur(140px);
+            opacity: 0.15;
+            mix-blend-mode: screen;
+            animation: floatGlow 25s infinite alternate ease-in-out;
+        }
+
+        .bg-glow-1 {
+            background: var(--accent-crimson);
+            top: -15%;
+            left: -15%;
+        }
+
+        .bg-glow-2 {
+            background: var(--accent-gold);
+            bottom: -15%;
+            right: -15%;
+            animation-delay: -12s;
+        }
+
+        @keyframes floatGlow {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(60px, 40px) scale(1.15); }
+        }
+
+        /* Global Background Canvas */
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Audio Control Indicator */
+        .audio-toggle {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            width: 46px;
+            height: 46px;
+            background: rgba(22, 22, 24, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .audio-toggle:hover {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 15px rgba(229, 169, 158, 0.2);
+            transform: scale(1.05);
+        }
+
+        .audio-icon {
+            width: 18px;
+            height: 18px;
+            fill: var(--text-primary);
+            transition: fill 0.3s ease;
+        }
+
+        .audio-toggle:hover .audio-icon {
+            fill: var(--accent-gold);
+        }
+
+        /* Main Container setup */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1200px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* SPA Section/Page Animations */
+        .page {
+            width: 100%;
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 10px;
+            box-sizing: border-box;
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .page.fading-out {
+            opacity: 0;
+            transform: translateY(-24px);
+        }
+
+        .page.hidden {
+            display: none !important;
+        }
+
+        /* Buttons Styling */
+        .btn {
+            background: transparent;
+            border: 1px solid var(--accent-gold);
+            color: var(--text-primary);
+            padding: 16px 32px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            font-family: var(--font-ui);
+            position: relative;
+            overflow: hidden;
+            margin-top: 30px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(229, 169, 158, 0.08);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            width: 320px;
+            height: 320px;
+        }
+
+        .btn:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+            box-shadow: 0 0 20px rgba(229, 169, 158, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        /* ---------------- PAGE 1 ---------------- */
+        .cover-content {
+            max-width: 750px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2.5rem;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+            font-weight: 500;
+        }
+
+        .quote {
+            font-family: var(--font-serif);
+            font-size: 2.4rem;
+            line-height: 1.5;
+            color: var(--text-primary);
+            margin: 0;
+            font-weight: 300;
+            font-style: italic;
+        }
+
+        /* ---------------- PAGE 2 ---------------- */
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: 2.6rem;
+            font-weight: 400;
+            margin-bottom: 50px;
+            text-align: center;
+            background: linear-gradient(135deg, var(--text-primary) 30%, var(--accent-gold) 75%, var(--accent-crimson) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .timeline-container {
+            position: relative;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, rgba(229, 169, 158, 0.4) 15%, rgba(201, 74, 83, 0.4) 85%, transparent);
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: flex-end;
+            padding: 30px 0;
+            width: 50%;
+            position: relative;
+            box-sizing: border-box;
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .timeline-item:nth-child(even) {
+            align-self: flex-end;
+            justify-content: flex-start;
+            margin-left: 50%;
+        }
+
+        .timeline-item:nth-child(odd) {
+            margin-right: 50%;
+        }
+
+        .timeline-badge {
+            position: absolute;
+            right: -6px;
+            top: 42px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            box-shadow: 0 0 10px rgba(229, 169, 158, 0.6);
+            z-index: 10;
+            transition: background 0.4s ease, transform 0.4s ease;
+        }
+
+        .timeline-item:hover .timeline-badge {
+            background: var(--accent-crimson);
+            transform: scale(1.3);
+            box-shadow: 0 0 14px rgba(201, 74, 83, 0.8);
+        }
+
+        .timeline-item:nth-child(even) .timeline-badge {
+            left: -6px;
+            right: auto;
+        }
+
+        .timeline-content {
+            width: 85%;
+            padding: 24px;
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.4s ease;
+        }
+
+        .timeline-item:hover .timeline-content {
+            border-color: rgba(229, 169, 158, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .timeline-date {
+            font-size: 0.75rem;
+            letter-spacing: 0.12em;
+            color: var(--accent-gold);
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .timeline-title {
+            font-size: 1.3rem;
+            font-family: var(--font-serif);
+            font-style: italic;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .timeline-desc {
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        /* ---------------- PAGE 3 ---------------- */
+        .heart-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin: 50px 0;
+            user-select: none;
+        }
+
+        .heart-svg {
+            width: 130px;
+            height: 130px;
+            fill: var(--accent-crimson);
+            filter: drop-shadow(0 0 25px rgba(201, 74, 83, 0.55));
+            transform-origin: center;
+            animation: pulse 1.6s infinite ease-in-out;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .heart-container:hover .heart-svg {
+            transform: scale(1.08);
+            filter: drop-shadow(0 0 35px rgba(201, 74, 83, 0.8));
+        }
+
+        .heart-container:active .heart-svg {
+            transform: scale(0.92);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+
+        .tap-prompt {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            animation: breathe 2s infinite ease-in-out;
+            font-weight: 500;
+        }
+
+        @keyframes breathe {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.95; }
+        }
+
+        .fade-in-btn {
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            transition: opacity 1s cubic-bezier(0.25, 1, 0.5, 1), transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .fade-in-btn.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        /* ---------------- PAGE 4 ---------------- */
+        .letter-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 50px;
+            max-width: 650px;
+            width: 100%;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.45);
+            margin: 0 auto;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 1s cubic-bezier(0.25, 1, 0.5, 1) 0.1s;
+        }
+
+        #page4.active .letter-card {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .letter-salutation {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: var(--accent-gold);
+            margin-bottom: 24px;
+        }
+
+        .letter-card p {
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            line-height: 1.75;
+            color: rgba(245, 245, 247, 0.9);
+            margin-bottom: 24px;
+            text-align: justify;
+            font-weight: 300;
+        }
+
+        .letter-highlight {
+            color: var(--accent-gold) !important;
+            font-weight: 500 !important;
+            font-style: italic;
+        }
+
+        .letter-signature {
+            font-family: var(--font-serif);
+            font-size: 1.35rem;
+            font-style: italic;
+            text-align: right;
+            margin-top: 35px;
+            color: var(--accent-gold);
+            line-height: 1.5 !important;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 768px) {
+            .timeline-line {
+                left: 20px;
+            }
+            .timeline-item {
+                width: 100%;
+                justify-content: flex-start !important;
+                padding-left: 45px;
+                padding-right: 0;
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+            }
+            .timeline-badge {
+                left: 14px !important;
+                right: auto !important;
+                top: 36px;
+            }
+            .timeline-content {
+                width: 100%;
+                padding: 20px;
+            }
+            .quote {
+                font-size: 1.8rem;
+            }
+            .letter-card {
+                padding: 30px 20px;
+            }
+            .letter-card p {
+                font-size: 1.15rem;
+                text-align: left;
+            }
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quote {
+                font-size: 1.5rem;
+            }
+            .section-title {
+                font-size: 1.75rem;
+            }
+            .heart-svg {
+                width: 110px;
+                height: 110px;
+            }
+        }
+    </style>
+</head>
+<body onload="init()">
+
+    <!-- Ambient glowing backgrounds -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <!-- Universal Background particle/sparks layer -->
+    <canvas id="canvas"></canvas>
+
+    <!-- External Audio File Engine -->
+    <audio id="bgMusic" loop src="music.mp3"></audio>
+
+    <!-- Subtle global audio control button -->
+    <div class="audio-toggle" id="audioToggle" onclick="toggleAudio()" style="display: none;">
+        <svg viewBox="0 0 24 24" class="audio-icon" id="audioIcon">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+        </svg>
+    </div>
+
+    <!-- Core SPA page container wrapper -->
+    <main class="content-wrapper">
+
+        <!-- PAGE 1: THE COVER -->
+        <section id="page1" class="page">
+            <div class="cover-content">
+                <span class="subtitle">A look back at our journey together...</span>
+                <blockquote class="quote">
+                    "In all the world, there is no heart for me like yours. In all the world, there is no love for you like mine."
+                </blockquote>
+                <button class="btn" onclick="startJourney()">Look Back To Our Journey</button>
+            </div>
+        </section>
+
+        <!-- PAGE 2: THE TIMELINE -->
+        <section id="page2" class="page">
+            <h2 class="section-title">Our Story</h2>
+            
+            <div class="timeline-container">
+                <div class="timeline-line"></div>
+                
+                <!-- Node 1 -->
+                <div class="timeline-item">
+                    <div class="timeline-badge"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">March 21, 2024</div>
+                        <h4 class="timeline-title">A Spark Ignites</h4>
+                        <p class="timeline-desc">Our first bonding together with the help of our friends. The universe shifted, and our story quietly began.</p>
+                    </div>
+                </div>
+
+                <!-- Node 2 -->
+                <div class="timeline-item">
+                    <div class="timeline-badge"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">April 20, 2024</div>
+                        <h4 class="timeline-title">Heart on My Sleeve</h4>
+                        <p class="timeline-desc">The day I confessed my love for you. A leap of faith into the most beautiful unknown.</p>
+                    </div>
+                </div>
+
+                <!-- Node 3 -->
+                <div class="timeline-item">
+                    <div class="timeline-badge"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">July 21, 2024</div>
+                        <h4 class="timeline-title">Just You and Me</h4>
+                        <p class="timeline-desc">Our official date together. The rest of the world faded away, leaving only us.</p>
+                    </div>
+                </div>
+
+                <!-- Node 4 -->
+                <div class="timeline-item">
+                    <div class="timeline-badge"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">November 28, 2024</div>
+                        <h4 class="timeline-title">Time Stood Still</h4>
+                        <p class="timeline-desc">Our first kiss. A moment forever etched into my soul.</p>
+                    </div>
+                </div>
+
+                <!-- Node 5 -->
+                <div class="timeline-item">
+                    <div class="timeline-badge"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">June 15, 2025</div>
+                        <h4 class="timeline-title">The Sweetest 'Yes'</h4>
+                        <p class="timeline-desc">The day you said yes, and my future suddenly made perfect sense.</p>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="goToPage(3)">Continue our Story</button>
+        </section>
+
+        <!-- PAGE 3: THE HEART GREETING -->
+        <section id="page3" class="page">
+            <h2 class="section-title">Happy 1st Anniversary, Keysiboo!</h2>
+            
+            <div class="heart-container" onclick="triggerHeartBlast(event)">
+                <svg viewBox="0 0 24 24" class="heart-svg">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <div class="tap-prompt">Tap the heart</div>
+            </div>
+
+            <button id="letterBtn" class="btn fade-in-btn" onclick="goToPage(4)">Read My Letter</button>
+        </section>
+
+        <!-- PAGE 4: THE LETTER -->
+        <section id="page4" class="page">
+            <div class="letter-card">
+                <p class="letter-salutation">Hello, Love.</p>
+                
+                <p>Honestly, before I met you, I couldn't even picture myself having a 'special someone' by my side. (Turns out, I was just holding out for the absolute best one. MWEHEHEHE!!!)</p>
+                
+                <p>You’ve given me a kind of confidence I never knew I had, and because of you, I’ve finally found the missing piece I spent my entire life looking for. Loving you has even allowed me to learn more about myself and grow into a better person.</p>
+                
+                <p>We’ve definitely had our moments of figuring things out, and building this relationship took some real work but I love that we always put in the effort together to make us stronger. We make a pretty great team.</p>
+                
+                <p>Now, I literally can't imagine a future without you in it.</p>
+                
+                <p class="letter-highlight">Happy 1st Anniversary, my LABIDABS! I can't wait to see what adventures are waiting for us next.</p>
+                
+                <p class="letter-signature">Forever Yours,<br>JMMMMMM.</p>
+            </div>
+
+            <button class="btn" onclick="restartJourney()">Restart Journey</button>
+        </section>
+
+    </main>
+
+    <script>
+        // High Performance Canvas Configuration
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const stars = [];
+        const particles = [];
+        let letterBtnRevealed = false;
+
+        function resizeCanvas() {
+            const scale = window.devicePixelRatio || 1;
+            canvas.width = window.innerWidth * scale;
+            canvas.height = window.innerHeight * scale;
+            ctx.scale(scale, scale);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Canvas Particle Class (Confetti Hearts)
+        class HeartParticle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                
+                // Physics and trajectory
+                const angle = Math.random() * Math.PI * 2;
+                const force = Math.random() * 5 + 2.5;
+                this.speedX = Math.cos(angle) * force;
+                this.speedY = Math.sin(angle) * force - 1.5; // Slight upward force bias
+                
+                this.size = Math.random() * 12 + 6;
+                this.opacity = 1;
+                this.decay = Math.random() * 0.012 + 0.008;
+                this.rotation = Math.random() * Math.PI;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.04;
+                
+                // Color palette selection (Rose golds, crimsons, pinks)
+                const colors = [
+                    '229, 169, 158', // Rose Gold
+                    '201, 74, 83',   // Muted Crimson
+                    '255, 182, 193', // Soft Pink
+                    '244, 143, 177'  // Deep Pastel Pink
+                ];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                
+                // Slight air resistance & gravity
+                this.speedX *= 0.98;
+                this.speedY *= 0.98;
+                this.speedY += 0.06; // Drift downwards slowly over time
+                
+                this.rotation += this.rotationSpeed;
+                this.opacity -= this.decay;
+            }
+
+            draw(context) {
+                context.save();
+                context.translate(this.x, this.y);
+                context.rotate(this.rotation);
+                context.scale(this.size / 24, this.size / 24);
+                context.fillStyle = `rgba(${this.color}, ${this.opacity})`;
+                
+                // Shadow blur effect for glowing heart sparkles
+                context.shadowBlur = 8;
+                context.shadowColor = `rgba(${this.color}, 0.45)`;
+
+                // Precise mathematical SVG heart path scale rendering
+                context.beginPath();
+                context.moveTo(0, -10);
+                context.bezierCurveTo(5, -15, 15, -10, 15, 0);
+                context.bezierCurveTo(15, 10, 0, 18, 0, 25);
+                context.bezierCurveTo(0, 18, -15, 10, -15, 0);
+                context.bezierCurveTo(-15, -10, -5, -15, 0, -10);
+                context.closePath();
+                context.fill();
+                context.restore();
+            }
+        }
+
+        // Global Particle Animation Engine Loop
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Render ambient floating background spark dust
+            stars.forEach(star => {
+                star.y += star.speedY;
+                if (star.y < 0) {
+                    star.y = window.innerHeight;
+                    star.x = Math.random() * window.innerWidth;
+                }
+                
+                ctx.fillStyle = `rgba(229, 169, 158, ${star.opacity})`;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Update & Render heart explosion confetti
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                if (p.opacity <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    p.draw(ctx);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Initialize background states on loaded HTML structure
+        function init() {
+            // Setup SPA Page hiding
+            const pages = document.querySelectorAll('.page');
+            pages.forEach((page, idx) => {
+                if (idx !== 0) {
+                    page.classList.add('hidden');
+                } else {
+                    page.classList.add('active');
+                }
+            });
+
+            // Populate persistent micro background stars
+            for (let i = 0; i < 45; i++) {
+                stars.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    size: Math.random() * 1.5 + 0.5,
+                    opacity: Math.random() * 0.25 + 0.05,
+                    speedY: -(Math.random() * 0.12 + 0.04)
+                });
+            }
+
+            animate();
+        }
+
+        // SPA Navigation Controller
+        function goToPage(pageNum) {
+            const activePage = document.querySelector('.page.active');
+            const nextPage = document.getElementById(`page${pageNum}`);
+
+            if (activePage) {
+                activePage.classList.remove('active');
+                activePage.classList.add('fading-out');
+
+                // Smooth out delay matching transition speeds
+                setTimeout(() => {
+                    activePage.classList.add('hidden');
+                    activePage.classList.remove('fading-out');
+
+                    nextPage.classList.remove('hidden');
+                    nextPage.offsetHeight; // Reflow trigger
+                    nextPage.classList.add('active');
+                    window.scrollTo({ top: 0, behavior: 'instant' });
+                }, 600);
+            } else {
+                nextPage.classList.remove('hidden');
+                nextPage.classList.add('active');
+            }
+        }
+
+        // Trigger Audio + transition from Landing Page
+        function startJourney() {
+            const music = document.getElementById('bgMusic');
+            const toggle = document.getElementById('audioToggle');
+            
+            if (music) {
+                music.play()
+                    .then(() => {
+                        toggle.style.display = 'flex';
+                    })
+                    .catch(err => {
+                        console.log("Audio play deferred or permissions waiting:", err);
+                        // Still display toggle for fallback tap-activation
+                        toggle.style.display = 'flex';
+                    });
+            }
+            goToPage(2);
+        }
+
+        // Music toggle configurations
+        function toggleAudio() {
+            const music = document.getElementById('bgMusic');
+            const icon = document.getElementById('audioIcon');
+
+            if (music.paused) {
+                music.play();
+                icon.innerHTML = '<path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>';
+            } else {
+                music.pause();
+                // Closed mute note icon design
+                icon.innerHTML = '<path d="M4.27 3L3 4.27 9 10.27V13.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4v-1.27l5.3 5.3 1.27-1.27L4.27 3zM14 7h4V3h-6v4.27l2 2V7z"/>';
+            }
+        }
+
+        // Infinite click handler for interactive pulsing heart
+        function triggerHeartBlast(event) {
+            // Track click offset to coordinate physical heart location on desktop/mobile
+            const rect = event.currentTarget.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+
+            // Spawn 35 particles per interaction
+            for (let i = 0; i < 35; i++) {
+                particles.push(new HeartParticle(x, y));
+            }
+
+            // Reveal letter trigger path if it is her first touch
+            if (!letterBtnRevealed) {
+                const btn = document.getElementById('letterBtn');
+                btn.classList.add('show');
+                letterBtnRevealed = true;
+            }
+        }
+
+        // Reset page loops to return to page 1
+        function restartJourney() {
+            letterBtnRevealed = false;
+            const btn = document.getElementById('letterBtn');
+            if (btn) btn.classList.remove('show');
+            goToPage(1);
+        }
+    </script>
+</body>
+</html>
